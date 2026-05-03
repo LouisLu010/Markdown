@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑器调试 - 库检查</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #0066cc;
+            padding-bottom: 10px;
+        }
+        .check-item {
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .check-ok {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-left: 4px solid #4caf50;
+        }
+        .check-fail {
+            background: #ffebee;
+            color: #c62828;
+            border-left: 4px solid #f44336;
+        }
+        .check-warn {
+            background: #fff3e0;
+            color: #e65100;
+            border-left: 4px solid #ff9800;
+        }
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 10px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        pre {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+        button {
+            background: #0066cc;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px 0;
+        }
+        button:hover {
+            background: #0052a3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Markdown 编辑器 - 诊断工具</h1>
+
+        <div class="info-box">
+            <strong>说明:</strong> 此页面会检查编辑器所需的所有库和 DOM 元素是否正确加载。
+        </div>
+
+        <h2>库检查</h2>
+        <div id="library-checks"></div>
+
+        <h2>DOM 元素检查</h2>
+        <div id="dom-checks"></div>
+
+        <h2>详细日志</h2>
+        <pre id="logs"></pre>
+
+        <h2>操作</h2>
+        <button onclick="location.reload()">刷新页面</button>
+        <button onclick="checkNow()">重新检查</button>
+        <button onclick="goToEditor()">前往编辑器</button>
+
+        <hr>
+        <p style="color: #999; font-size: 12px;">
+            如果出现红色错误，请点击"前往编辑器"后按 F12 查看详细错误信息。
+        </p>
+    </div>
+
+    <script>
+        const logs = [];
+
+        function log(msg, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${msg}`;
+            logs.push(logEntry);
+            console.log(logEntry);
+            updateLogs();
+        }
+
+        function updateLogs() {
+            document.getElementById('logs').textContent = logs.join('\n');
+        }
+
+        function checkNow() {
+            logs.length = 0;
+            document.getElementById('library-checks').innerHTML = '';
+            document.getElementById('dom-checks').innerHTML = '';
+            runChecks();
+        }
+
+        function runChecks() {
+            log('开始检查...');
+
+            // 检查库
+            const libraries = [
+                { name: 'CodeMirror', check: () => typeof CodeMirror !== 'undefined' },
+                { name: 'marked', check: () => typeof marked !== 'undefined' },
+                { name: 'DOMPurify', check: () => typeof DOMPurify !== 'undefined' },
+                { name: 'hljs', check: () => typeof hljs !== 'undefined' },
+                { name: 'katex', check: () => typeof katex !== 'undefined' },
+                { name: 'mermaid', check: () => typeof mermaid !== 'undefined' }
+            ];
+
+            let libHtml = '';
+            for (const lib of libraries) {
+                const ok = lib.check();
+                const status = ok ? '✓' : '✗';
+                const className = ok ? 'check-ok' : 'check-fail';
+                libHtml += `<div class="check-item ${className}">${status} ${lib.name}</div>`;
+                log(`${ok ? '✓' : '✗'} ${lib.name} - ${ok ? '已加载' : '未加载或加载失败'}`);
+            }
+            document.getElementById('library-checks').innerHTML = libHtml;
+
+            // 检查 DOM 元素
+            const elements = [
+                { id: 'editor', name: '编辑器文本框' },
+                { id: 'preview', name: '预览区域' },
+                { id: 'toolbar', name: '工具栏' },
+                { id: 'splitter', name: '分割条' },
+                { id: 'statusbar', name: '状态栏' },
+                { id: 'container', name: '容器', selector: '.container' },
+                { id: 'editor-container', name: '编辑器容器', selector: '.editor-container' },
+                { id: 'preview-container', name: '预览容器', selector: '.preview-container' }
+            ];
+
+            let domHtml = '';
+            for (const el of elements) {
+                const selector = el.selector || `#${el.id}`;
+                const found = document.querySelector(selector) !== null;
+                const status = found ? '✓' : '✗';
+                const className = found ? 'check-ok' : 'check-fail';
+                domHtml += `<div class="check-item ${className}">${status} ${el.name} (${selector})</div>`;
+                log(`${found ? '✓' : '✗'} ${el.name} - ${found ? '存在' : '缺失'}`);
+            }
+            document.getElementById('dom-checks').innerHTML = domHtml;
+
+            log('检查完成!');
+        }
+
+        function goToEditor() {
+            window.location.href = '/index.html';
+        }
+
+        // 页面加载时自动运行检查
+        window.addEventListener('load', () => {
+            setTimeout(runChecks, 500);
+        });
+    </script>
+
+    <!-- 加载所有库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.0/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</body>
+</html>

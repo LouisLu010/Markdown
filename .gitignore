@@ -1,0 +1,40 @@
+# 依赖
+node_modules/
+package-lock.json
+yarn.lock
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# 构建输出
+dist/
+build/
+*.min.js
+*.min.css
+
+# 日志
+npm-debug.log
+yarn-error.log
+
+# 临时文件
+*.tmp
+*.temp
+.cache/
+
+# 环境变量
+.env
+.env.local
+.env.*.local
+
+# 系统文件
+Thumbs.db
+.directory
+
+# 备份
+*.bak
+*.backup

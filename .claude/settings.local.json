@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python *)",
+      "Bash(curl -s http://localhost:8000/index.html)",
+      "Bash(curl -s http://localhost:8000/app.js)",
+      "Bash(node -c app.js)",
+      "Bash(echo \"Node check result: $?\")",
+      "Bash(curl -s \"https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.0/marked.min.js\")",
+      "Bash(cat)",
+      "Bash(bash test-editor.sh)",
+      "Bash(python3 *)",
+      "Bash(curl -s -o /dev/null -w \"HTTP Status: %{http_code}\\\\n\" http://localhost:8000/)",
+      "Bash(node -c \"C:\\\\Users\\\\Louis\\\\Documents\\\\Markdown\\\\app.js\")"
+    ]
+  }
+}

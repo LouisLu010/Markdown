@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线 Markdown 编辑器</title>
+    <!-- CodeMirror CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/material-darker.min.css">
+    <!-- Highlight.js CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/atom-one-dark.min.css">
+    <!-- KaTeX CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- 顶部工具栏 -->
+    <div class="toolbar">
+        <div class="toolbar-group">
+            <button id="btn-bold" title="加粗 (Ctrl+B)" class="toolbar-btn">
+                <i class="fas fa-bold"></i>
+            </button>
+            <button id="btn-italic" title="斜体 (Ctrl+I)" class="toolbar-btn">
+                <i class="fas fa-italic"></i>
+            </button>
+            <button id="btn-strikethrough" title="删除线" class="toolbar-btn">
+                <i class="fas fa-strikethrough"></i>
+            </button>
+        </div>
+
+        <div class="toolbar-divider"></div>
+
+        <div class="toolbar-group">
+            <button id="btn-heading1" title="标题 H1" class="toolbar-btn">H1</button>
+            <button id="btn-heading2" title="标题 H2" class="toolbar-btn">H2</button>
+            <button id="btn-heading3" title="标题 H3" class="toolbar-btn">H3</button>
+        </div>
+
+        <div class="toolbar-divider"></div>
+
+        <div class="toolbar-group">
+            <button id="btn-ul" title="无序列表" class="toolbar-btn">
+                <i class="fas fa-list-ul"></i>
+            </button>
+            <button id="btn-ol" title="有序列表" class="toolbar-btn">
+                <i class="fas fa-list-ol"></i>
+            </button>
+            <button id="btn-checklist" title="任务列表" class="toolbar-btn">
+                <i class="fas fa-tasks"></i>
+            </button>
+        </div>
+
+        <div class="toolbar-divider"></div>
+
+        <div class="toolbar-group">
+            <button id="btn-link" title="链接" class="toolbar-btn">
+                <i class="fas fa-link"></i>
+            </button>
+            <button id="btn-image" title="图片" class="toolbar-btn">
+                <i class="fas fa-image"></i>
+            </button>
+            <button id="btn-code" title="代码块" class="toolbar-btn">
+                <i class="fas fa-code"></i>
+            </button>
+            <button id="btn-quote" title="引用块" class="toolbar-btn">
+                <i class="fas fa-quote-left"></i>
+            </button>
+            <button id="btn-table" title="表格" class="toolbar-btn">
+                <i class="fas fa-table"></i>
+            </button>
+        </div>
+
+        <div class="toolbar-divider"></div>
+
+        <div class="toolbar-group">
+            <button id="btn-formula" title="数学公式 (KaTeX)" class="toolbar-btn">
+                <i class="fas fa-calculator"></i>
+            </button>
+            <button id="btn-mermaid" title="Mermaid 流程图" class="toolbar-btn">
+                <i class="fas fa-diagram-project"></i>
+            </button>
+        </div>
+
+        <div class="toolbar-divider"></div>
+
+        <div class="toolbar-group">
+            <button id="btn-undo" title="撤销" class="toolbar-btn">
+                <i class="fas fa-undo"></i>
+            </button>
+            <button id="btn-redo" title="重做" class="toolbar-btn">
+                <i class="fas fa-redo"></i>
+            </button>
+        </div>
+
+        <div class="toolbar-spacer"></div>
+
+        <div class="toolbar-group">
+            <button id="btn-fullscreen" title="全屏编辑" class="toolbar-btn">
+                <i class="fas fa-expand"></i>
+            </button>
+            <button id="btn-theme" title="切换主题" class="toolbar-btn">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+
+        <div class="toolbar-group">
+            <select id="mode-select" class="mode-select" title="编辑模式">
+                <option value="split">分屏模式</option>
+                <option value="edit">编辑模式</option>
+                <option value="preview">预览模式</option>
+            </select>
+        </div>
+
+        <div class="toolbar-group">
+            <button id="btn-export-md" title="导出 MD" class="toolbar-btn">
+                <i class="fas fa-download"></i> MD
+            </button>
+            <button id="btn-export-html" title="导出 HTML" class="toolbar-btn">
+                <i class="fas fa-download"></i> HTML
+            </button>
+        </div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 编辑区 -->
+        <div id="editor-container" class="editor-container">
+            <textarea id="editor"></textarea>
+        </div>
+
+        <!-- 分割条 -->
+        <div id="splitter" class="splitter"></div>
+
+        <!-- 预览区 -->
+        <div id="preview-container" class="preview-container">
+            <div id="preview" class="preview"></div>
+        </div>
+    </div>
+
+    <!-- 状态栏 -->
+    <div class="statusbar">
+        <div class="status-item">
+            字数: <span id="stat-words">0</span>
+        </div>
+        <div class="status-item">
+            字符: <span id="stat-chars">0</span>
+        </div>
+        <div class="status-item">
+            行数: <span id="stat-lines">0</span>
+        </div>
+        <div class="status-item">
+            光标: <span id="stat-cursor">第1行, 第1列</span>
+        </div>
+        <div class="status-spacer"></div>
+        <div class="status-item">
+            <span id="stat-info">准备就绪</span>
+        </div>
+    </div>
+
+    <!-- 图片上传隐藏输入 -->
+    <input type="file" id="image-input" accept="image/*" style="display: none;">
+
+    <!-- 对话框 -->
+    <div id="dialog" class="dialog hidden">
+        <div class="dialog-content">
+            <div class="dialog-header">
+                <h3 id="dialog-title">对话框</h3>
+                <button class="dialog-close" id="dialog-close">&times;</button>
+            </div>
+            <div class="dialog-body" id="dialog-body"></div>
+            <div class="dialog-footer">
+                <button id="dialog-cancel" class="btn btn-secondary">取消</button>
+                <button id="dialog-ok" class="btn btn-primary">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 遮罩层 -->
+    <div id="dialog-overlay" class="dialog-overlay hidden"></div>
+
+    <!-- CDN Libraries -->
+    <!-- CodeMirror -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/markdown/markdown.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/edit/matchbrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/edit/closebrackets.min.js"></script>
+
+    <!-- Marked -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.0/marked.min.js"></script>
+
+    <!-- DOMPurify -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+
+    <!-- Highlight.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+
+    <!-- KaTeX -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/contrib/auto-render.min.js"></script>
+
+    <!-- Mermaid -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+
+    <!-- Main Application Script -->
+    <script src="app.js"></script>
+</body>
+</html>
